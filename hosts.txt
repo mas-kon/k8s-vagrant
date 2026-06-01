@@ -1,3 +1,6 @@
+При необходимости добавить в /etc/hosts хоста:
+
+192.168.218.10  infra.local.lan, infra
 192.168.218.141  cp1.local.lan, cp1 
 192.168.218.142  cp2.local.lan, cp2
 192.168.218.143  cp3.local.lan, cp3
