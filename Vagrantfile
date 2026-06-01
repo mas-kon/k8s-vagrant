@@ -90,20 +90,22 @@ EXPORTSCONF
           usermod -aG docker vagrant || true
         }
       else
-        # K8s nodes: configure DNS to use infra DNS
+        # K8s nodes: disable NetworkManager and configure DNS
         node.vm.provision "shell", inline: %q{
           dnf install -y bind-utils
-          sleep 5
-          iface=$(ip -4 route | grep -v 127.0.0.1 | head -1 | awk '{print $NF}')
-          if [ -n "$iface" ]; then
-            nmcli con mod "$iface" ipv4.dns "192.168.218.10 8.8.8.8" || true
-            nmcli con up "$iface" || true
-          fi
+
+          # Disable and remove NetworkManager
+          systemctl stop NetworkManager || true
+          systemctl disable NetworkManager || true
+          # dnf remove -y NetworkManager || true
+
+          # Set static DNS
           cat > /etc/resolv.conf <<'RESOLV'
 nameserver 192.168.218.10
 nameserver 8.8.8.8
 options use-vc
 RESOLV
+          chmod 644 /etc/resolv.conf
         }
       end
     end
