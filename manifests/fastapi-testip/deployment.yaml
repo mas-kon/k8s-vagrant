@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastapi-testip
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fastapi-testip
+  template:
+    metadata:
+      labels:
+        app: fastapi-testip
+    spec:
+      containers:
+        - name: fastapi-testip
+          image: maskon/fastapi-testip:0.0.3
+          ports:
+            - containerPort: 9999
