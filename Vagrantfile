@@ -41,6 +41,15 @@ Vagrant.configure("2") do |config|
 
       # Infra-specific provisioning
       if name == "infra"
+        node.vm.provision "shell", inline: %q{
+          cat > /etc/sysctl.d/99-disable-ipv6.conf <<'EOF'
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+net.ipv6.conf.lo.disable_ipv6 = 1
+EOF
+          sysctl --system
+        }
+
         node.vm.provision "shell", path: "profile.sh", args: "--full", privileged: false
 
         node.vm.provision "shell", inline: %q{
@@ -90,6 +99,16 @@ EXPORTSCONF
           usermod -aG docker vagrant || true
         }
       else
+        # K8s nodes: disable IPv6
+        node.vm.provision "shell", inline: %q{
+          cat > /etc/sysctl.d/99-disable-ipv6.conf <<'EOF'
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+net.ipv6.conf.lo.disable_ipv6 = 1
+EOF
+          sysctl --system
+        }
+
         # K8s nodes: disable NetworkManager and configure DNS
         node.vm.provision "shell", inline: %q{
           dnf install -y bind-utils
@@ -101,6 +120,7 @@ EXPORTSCONF
 
           # Set static DNS
           cat > /etc/resolv.conf <<'RESOLV'
+search local.lan
 nameserver 192.168.218.10
 nameserver 8.8.8.8
 options use-vc
